@@ -529,7 +529,11 @@ _LAST_GEN = {}  # what the latest generate() call wrote (push mode re-writes / c
 
 
 def generate(spec, prompt, base, out, tag=None, private_io=False):
-    tag = tag or f"{out.name}_{int(time.time())}"
+    # the tag names the staged input files in ComfyUI/input/h3_shot/ (first frame, audio, ...). Folder name + second alone
+    # collided when several jobs whose output folders share a name (s101, o301 ...) started in the same second - they
+    # overwrote each other's inputs and one shot rendered with another shot's frame and audio. A random suffix makes it unique.
+    import uuid
+    tag = tag or f"{out.name}_{int(time.time())}_{uuid.uuid4().hex[:8]}"
     g, length = build_graph(spec, prompt, base, tag)
     _LAST_GEN.clear()
     _LAST_GEN["workflow"] = json.dumps(g, ensure_ascii=False, indent=1)

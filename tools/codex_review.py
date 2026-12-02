@@ -1,12 +1,12 @@
-r"""叫 Codex CLI 當審核副手（預設 gpt-6.2-astra、思考強度 medium、唯讀；要審得更深才加 --effort high）。2026-11-24 建立。
+r"""叫 Codex CLI 當審核副手（預設 gpt-6.2-sol、思考強度 high、唯讀；要省時間可加 --model gpt-6.2-astra --effort medium）。2026-11-24 建立。
 
 為什麼有這支：Codex 的唯讀沙盒讀不到本機檔，所有材料都要從 stdin 餵。手寫指令時踩過的坑——
 用 `cut -c` 截行把中文字切壞，Codex 直接拒收（input is not valid UTF-8）；忘了寫思考強度（config 預設是 xhigh）；
 上一輪的意見沒附，Codex 只好重頭審；提示詞與結果散在暫存資料夾，事後查不到。這支把這些固定下來。
 
-用法（任何 Python；codex 要在 PATH，版本 ≥ 0.170.0 才有 gpt-6.2-astra）：
+用法（任何 Python；codex 要在 PATH，版本 ≥ 0.170.0 才有 gpt-6.2 系列模型）：
   python codex_review.py --ask ask.md [--attach 檔案 ...] [--image 圖 ...] [--with-prev] [--name 主題] [--outdir 資料夾]
-                         [--model gpt-6.2-astra] [--effort medium] [--timeout 900]
+                         [--model gpt-6.2-sol] [--effort high] [--timeout 900]
 
   --ask       你要問 Codex 的話（UTF-8 文字檔）：背景、你做了什麼、要它回答的編號問題、字數上限。
   --attach    要給它看的文字檔，原文整份附在後面（不截斷、不改寫）。可以給很多個。
@@ -55,8 +55,8 @@ def main():
     ap.add_argument("--prev", help="指定要附哪一份上一輪意見（檔案路徑），不照輪次自動找")
     ap.add_argument("--name", default="review")
     ap.add_argument("--outdir", default="codex_review")
-    ap.add_argument("--model", default="gpt-6.2-astra")
-    ap.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "ultra"])
+    ap.add_argument("--model", default="gpt-6.2-sol")
+    ap.add_argument("--effort", default="high", choices=["low", "medium", "high", "xhigh", "ultra"])
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--dry-run", action="store_true", help="只組提示詞、存檔、印大小，不呼叫 Codex")
     try:

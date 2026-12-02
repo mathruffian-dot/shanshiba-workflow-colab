@@ -36,7 +36,7 @@
 - 配音：角色參考音定了就不換；**畫面內台詞預設讓 H3 拿角色參考音自己念**（spec `"audio": {"voice_ref": {...}}`；兩三人對話可同鏡：`audio.voice_refs` 各給參考音，最多 3 位），逐鏡聽寫比對原文、抽 2 個 seed；只錯一兩個字（聲調、破音字）先用 `tools/vc_swap.py` 換字（不重拍、嘴型不動）；念錯抽不出來、數字日期難字才改用 `C:\AI\tools\make_ming.cmd jobs.json`（**Ming-3.0-TTS，MIT 可營利**，每句 4 候選自動挑、自動轉簡體）當固定音軌，`NEEDS_REVIEW` 的句子請人聽。BreezyVoice（`make_breezyvoice.cmd`）為再備案。
 - 配樂：MiniMax Music 3 純器樂。
 - 放大：近景 RTX VSR、全景 FlashVSR。遠景裡臉 < 50 px 的重要角色，放大前先跑 `tools/face_refine.py`（選用、要另裝，見 `docs/06_安裝.md`；先 `--track` 確認選到對的人）。舞蹈等大動作主角仍拍腰上以上。
-- 雲端影片服務（Seedance 等）：使用者明說才用。Seedance 2.5 一律用 `tools/sd25_shot.py`（720p，吃 H3 同一份 spec）：**有台詞的鏡一定給角色參考音**（參考模式），角色沒有參考音才讓 2.5 自己生聲音。
+- 雲端影片服務（Seedance 等）：使用者明說才用。H3 拍不好的複雜動作鏡（丟接、撬、搬重物走動、武打）可以提議改 Seedance 2.5 720p，使用者同意後每鏡只送一版、不行再拆鏡。Seedance 2.5 一律用 `tools/sd25_shot.py`（720p，吃 H3 同一份 spec）：**有台詞的鏡一定給角色參考音**（參考模式），角色沒有參考音才讓 2.5 自己生聲音。
 
 ## 工作習慣
 

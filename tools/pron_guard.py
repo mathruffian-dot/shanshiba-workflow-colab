@@ -22,11 +22,31 @@ RULES = json.loads((Path(__file__).with_name("pron_guard_rules.json")).read_text
 
 
 def apply_tts(text):
-    """配音輸入套用規則裡的換字（各集 build_jobs 在自己的 TTS_FIX 之後呼叫，修過的字跨集自動帶過去）。"""
+    """配音輸入套用規則裡的換字（各集 build_jobs 在自己的 TTS_FIX 之後呼叫，修過的字跨集自動帶過去）。
+    只套用標了 "auto": true 的規則：中文沒有分詞邊界，同一個字串常跨詞出現（「協調包車」裡有「調包」），
+    所以換字預設不自動做，由 pron_guard 列出「輸入沒換」讓人看語境決定；確定你的稿子裡不會跨詞的規則，自己加 "auto": true。
+    套用時換字的鍵要完整落在某個 match 命中範圍裡才換，同一句別處同樣的字不動。"""
     for r in RULES:
-        if re.search(r["match"], text):
-            for src, dst in r.get("tts", {}).items():
-                text = text.replace(src, dst)
+        tts = r.get("tts") or {}
+        if not tts or r.get("auto") is not True:
+            continue
+        spans = [m.span() for m in re.finditer(r["match"], text) if m.end() > m.start()]
+        if not spans:
+            continue
+        hits = []
+        for src, dst in tts.items():
+            for m in re.finditer(re.escape(src), text):
+                a, b = m.span()
+                if any(s <= a and b <= e for s, e in spans):
+                    hits.append((a, b, dst))
+        hits.sort(key=lambda h: (h[0], -(h[1] - h[0])))
+        out, pos = [], 0
+        for a, b, dst in hits:
+            if a < pos:  # 跟前一個換字重疊，只取前面（較長）的那個
+                continue
+            out.append(text[pos:a]); out.append(dst); pos = b
+        out.append(text[pos:])
+        text = "".join(out)
     return text
 
 
@@ -91,7 +111,7 @@ def main():
         for r, _, word in H:
             for src, dst in r.get("tts", {}).items():
                 if src in sub and src in tts:
-                    (notes if wav.exists() else msgs).append(f"①輸入沒換：「{src}」應寫「{dst}」（{r['src'][:30]}…）")
+                    (notes if wav.exists() else msgs).append(f"①輸入沒換：「{src}」建議寫「{dst}」，是同一個詞才換（{r['src'][:30]}…）")
         # ② 音高
         if H and wav.exists():
             try:
